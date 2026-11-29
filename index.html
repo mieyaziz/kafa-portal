@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KAFA Portal | Tahun 1</title>
+
+  <style>
+    :root {
+      --navy: #102a56;
+      --blue: #2463a6;
+      --gold: #f2bd45;
+      --cream: #fffaf0;
+      --ink: #20304a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: var(--ink);
+      background: #f3f6fb;
+    }
+
+    header {
+      background: linear-gradient(120deg, var(--navy), var(--blue));
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    header h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(26px, 5vw, 40px);
+    }
+
+    header p {
+      margin: 0;
+      color: #e5edf8;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .welcome {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px #102a5610;
+    }
+
+    .welcome h2 { margin: 0 0 8px; }
+    .welcome p { margin: 0; color: var(--muted); }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 16px;
+    }
+
+    .section-heading h2 { margin: 0; }
+
+    .year-label {
+      background: #fff0c8;
+      color: #805600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      background: white;
+      border: 1px solid #e5eaf2;
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 145px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 5px 16px #102a560a;
+      transition: transform .15s, box-shadow .15s;
+      color: var(--ink);
+    }
+
+    .subject-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px #102a5618;
+    }
+
+    .subject-card .number {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #eaf2ff;
+      color: var(--blue);
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .subject-card h3 {
+      margin: 0 0 6px;
+      font-size: 19px;
+    }
+
+    .subject-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    #status {
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: white;
+      border-radius: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 500px) {
+      header { padding: 24px 14px; }
+      main { padding: 20px 14px 40px; }
+      .welcome { padding: 20px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">EXCELLENT CREATIVE PRIMA</div>
+    <h1>Portal Pembelajaran KAFA</h1>
+    <p>Belajar sedikit demi sedikit, setiap hari</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Assalamualaikum, Pelajar! 👋</h2>
+      <p>Pilih subjek untuk mula belajar. Kandungan akan dipaparkan mengikut halaman supaya mudah diikuti.</p>
+    </section>
+
+    <div class="section-heading">
+      <h2>Subjek Pembelajaran</h2>
+      <span class="year-label">TAHUN 1</span>
+    </div>
+
+    <section id="subjects" class="subjects">
+      <div id="status">Sedang memuatkan senarai subjek…</div>
+    </section>
+
+    <div class="footer">
+      © Excellent Creative Prima · Portal Pembelajaran KAFA
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbx3fMQOLheFA2BLLSGF5SgSPwwFCrq2w54FjLqE2lYxqhm_wFNc3U56cTCKmbj2Luh4SA/exec";
+
+    async function loadSubjects() {
+      const container = document.getElementById("subjects");
+
+      try {
+        const response = await fetch(`${API_URL}?action=subjects`);
+        if (!response.ok) throw new Error("Respons server tidak berjaya.");
+
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.subjects)) {
+          throw new Error("Format data subjek tidak sah.");
+        }
+
+        container.innerHTML = "";
+
+        if (data.subjects.length === 0) {
+          container.innerHTML = '<div id="status">Belum ada subjek untuk dipaparkan.</div>';
+          return;
+        }
+
+        data.subjects
+          .sort((a, b) => Number(a.SortOrder) - Number(b.SortOrder))
+          .forEach((subject, index) => {
+            const card = document.createElement("button");
+            card.className = "subject-card";
+            card.type = "button";
+
+            const number = document.createElement("span");
+            number.className = "number";
+            number.textContent = String(index + 1).padStart(2, "0");
+
+            const title = document.createElement("h3");
+            title.textContent = subject.SubjectName;
+
+            const description = document.createElement("p");
+            description.textContent = "Tekan untuk lihat pelajaran";
+
+            card.append(number, title, description);
+            card.addEventListener("click", () => {
+              alert(`Subjek ${subject.SubjectName} dipilih. Halaman pelajaran akan kita bina selepas ini.`);
+            });
+
+            container.appendChild(card);
+          });
+      } catch (error) {
+        container.innerHTML =
+          '<div id="status">Tak dapat memuatkan subjek. Semak sambungan API dan tetapan Web App.</div>';
+        console.error(error);
+      }
+    }
+
+    loadSubjects();
+  </script>
+</body>
+</html>
