@@ -228,7 +228,7 @@
 
             card.append(number, title, description);
             card.addEventListener("click", () => {
-              alert(`Subjek ${subject.SubjectName} dipilih. Halaman pelajaran akan kita bina selepas ini.`);
+              loadLessons(subject.SubjectID, subject.SubjectName);
             });
 
             container.appendChild(card);
@@ -239,6 +239,91 @@
         console.error(error);
       }
     }
+
+    let currentLessons = [];
+let currentLessonIndex = 0;
+
+async function loadLessons(subjectId, subjectName) {
+  const subjects = document.getElementById("subjects");
+  const lessonView = document.getElementById("lessonView");
+  const lessonContent = document.getElementById("lessonContent");
+
+  lessonContent.textContent = "Sedang memuatkan pelajaran…";
+  subjects.hidden = true;
+  lessonView.hidden = false;
+
+  try {
+    const response = await fetch(
+      `${API_URL}?action=lessons&subjectId=${encodeURIComponent(subjectId)}`
+    );
+
+    if (!response.ok) throw new Error("Respons server tidak berjaya.");
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.lessons)) {
+      throw new Error("Data pelajaran tidak sah.");
+    }
+
+    currentLessons = data.lessons;
+    currentLessonIndex = 0;
+
+    if (currentLessons.length === 0) {
+      lessonContent.textContent = `Belum ada pelajaran untuk ${subjectName}.`;
+      return;
+    }
+
+    renderLesson();
+  } catch (error) {
+    lessonContent.textContent = "Tak dapat memuatkan pelajaran. Cuba lagi.";
+    console.error(error);
+  }
+}
+
+function renderLesson() {
+  const lesson = currentLessons[currentLessonIndex];
+  const lessonContent = document.getElementById("lessonContent");
+
+  lessonContent.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.textContent = lesson.Title;
+
+  const content = document.createElement("p");
+  content.textContent = lesson.Content;
+
+  const activity = document.createElement("p");
+  activity.textContent = lesson.Activity;
+
+  const answer = document.createElement("p");
+  answer.textContent = `Jawapan: ${lesson.Answer}`;
+
+  const navigation = document.createElement("div");
+
+  const previous = document.createElement("button");
+  previous.textContent = "← Sebelumnya";
+  previous.disabled = currentLessonIndex === 0;
+  previous.onclick = () => {
+    currentLessonIndex--;
+    renderLesson();
+  };
+
+  const next = document.createElement("button");
+  next.textContent = "Seterusnya →";
+  next.disabled = currentLessonIndex === currentLessons.length - 1;
+  next.onclick = () => {
+    currentLessonIndex++;
+    renderLesson();
+  };
+
+  navigation.append(previous, next);
+  lessonContent.append(heading, content, activity, answer, navigation);
+}
+
+document.getElementById("backButton").addEventListener("click", () => {
+  document.getElementById("lessonView").hidden = true;
+  document.getElementById("subjects").hidden = false;
+});
 
     loadSubjects();
   </script>
