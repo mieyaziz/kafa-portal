@@ -365,11 +365,54 @@ function renderLesson() {
   const content = document.createElement("p");
   content.textContent = lesson.Content;
 
-  const activity = document.createElement("p");
-  activity.textContent = lesson.Activity;
+  lessonContent.append(heading, content);
 
-  const answer = document.createElement("p");
-  answer.textContent = `Jawapan: ${lesson.Answer}`;
+  const activity = String(lesson.Activity || "");
+  const choiceStart = activity.indexOf("A.");
+
+  const question = document.createElement("p");
+  question.style.fontWeight = "bold";
+  question.textContent =
+    choiceStart >= 0 ? activity.substring(0, choiceStart).trim() : activity;
+
+  lessonContent.appendChild(question);
+
+  const optionsArea = document.createElement("div");
+  optionsArea.style.display = "flex";
+  optionsArea.style.flexWrap = "wrap";
+  optionsArea.style.gap = "10px";
+
+  const feedback = document.createElement("p");
+  feedback.setAttribute("aria-live", "polite");
+
+  const optionsText = choiceStart >= 0
+    ? activity.substring(choiceStart)
+    : "";
+
+  const options = [...optionsText.matchAll(/([A-C])\.\s*(.*?)(?=\s+[A-C]\.\s*|$)/g)];
+
+  options.forEach(match => {
+    const letter = match[1];
+    const optionText = match[2].trim();
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${letter}. ${optionText}`;
+
+    button.addEventListener("click", () => {
+      if (letter === String(lesson.Answer).trim().toUpperCase()) {
+        feedback.textContent = "Betul! Bagus, teruskan usaha.";
+        feedback.style.color = "#15803d";
+      } else {
+        feedback.textContent = "Belum tepat. Cuba pilih jawapan lain.";
+        feedback.style.color = "#b45309";
+      }
+    });
+
+    optionsArea.appendChild(button);
+  });
+
+  lessonContent.append(optionsArea, feedback);
 
   const navigation = document.createElement("div");
 
@@ -390,7 +433,7 @@ function renderLesson() {
   };
 
   navigation.append(previous, next);
-  lessonContent.append(heading, content, activity, answer, navigation);
+  lessonContent.appendChild(navigation);
 }
 
 document.getElementById("backButton").addEventListener("click", () => {
