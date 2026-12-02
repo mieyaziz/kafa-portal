@@ -156,6 +156,75 @@
       .welcome { padding: 20px; }
       .section-heading { align-items: flex-start; flex-direction: column; }
     }
+
+    #lessonView {
+  max-width: 850px;
+  margin: 24px auto;
+}
+
+#backButton {
+  border: 0;
+  background: #e8eef8;
+  color: #173b70;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+#lessonContent {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 10px 28px #102a5610;
+  position: relative;
+  overflow: hidden;
+}
+
+#lessonContent h2 {
+  color: #173b70;
+  font-size: 28px;
+  margin: 0 0 22px;
+}
+
+#lessonContent p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 14px 0;
+}
+
+#lessonContent button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  margin: 18px 8px 0 0;
+  background: #173b70;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#lessonContent button:disabled {
+  background: #dbe3ee;
+  color: #8290a3;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  #lessonContent {
+    padding: 20px;
+  }
+
+  #lessonContent h2 {
+    font-size: 23px;
+  }
+
+  #lessonContent p {
+    font-size: 16px;
+  }
+}
   </style>
 </head>
 
